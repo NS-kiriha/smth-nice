@@ -42,7 +42,7 @@ describe("tenant authentication", () => {
       VALUES (?, ?, ?, ?, ?, 1)
     `).run(tenantId, "Test Tenant", "test.tenant", await argon2.hash("strong-password"), unitId);
 
-    const app = buildApp(db);
+    const app = buildApp(db, { logger: false });
     const login = await app.inject({
       method: "POST",
       url: "/api/v1/auth/login",
@@ -82,7 +82,7 @@ describe("tenant authentication", () => {
     const directory = await mkdtemp(join(tmpdir(), "smth-nice-auth-"));
     cleanupPaths.push(directory);
     const db = await openDatabase(join(directory, "gateway.db"));
-    const app = buildApp(db);
+    const app = buildApp(db, { logger: false });
 
     const response = await app.inject({
       method: "POST",
@@ -98,7 +98,7 @@ describe("tenant authentication", () => {
     const directory = await mkdtemp(join(tmpdir(), "smth-nice-auth-"));
     cleanupPaths.push(directory);
     const db = await openDatabase(join(directory, "gateway.db"));
-    const app = buildApp(db);
+    const app = buildApp(db, { logger: false });
 
     const response = await app.inject({
       method: "GET",
@@ -143,7 +143,7 @@ describe("tenant authentication", () => {
       new Date(Date.now() - 60_000).toISOString(),
     );
 
-    const app = buildApp(db);
+    const app = buildApp(db, { logger: false });
     const response = await app.inject({
       method: "POST",
       url: "/api/v1/auth/login",
@@ -174,7 +174,7 @@ describe("tenant authentication", () => {
       await argon2.hash("strong-password"),
     );
 
-    const app = buildApp(db);
+    const app = buildApp(db, { logger: false });
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const response = await app.inject({
         method: "POST",

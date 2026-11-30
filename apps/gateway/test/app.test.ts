@@ -19,7 +19,7 @@ describe("gateway app", () => {
     cleanupPaths.push(directory);
 
     const db = await openDatabase(join(directory, "gateway.db"));
-    const app = buildApp(db);
+    const app = buildApp(db, { logger: false });
 
     const response = await app.inject({
       method: "GET",

@@ -1,9 +1,13 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import type { DatabaseConnection } from "./db.js";
 import { registerAuthRoutes } from "./auth-routes.js";
+import { registerNoticeRoutes } from "./notice-routes.js";
 
-export function buildApp(db: DatabaseConnection): FastifyInstance {
-  const app = Fastify({ logger: true });
+export function buildApp(
+  db: DatabaseConnection,
+  options: { logger?: boolean } = {},
+): FastifyInstance {
+  const app = Fastify({ logger: options.logger ?? true });
 
   app.get("/api/v1/health", async () => ({
     status: "ok",
@@ -15,6 +19,7 @@ export function buildApp(db: DatabaseConnection): FastifyInstance {
   });
 
   registerAuthRoutes(app, db); // Register the authentication routes
+  registerNoticeRoutes(app, db);
 
   return app;
 }
