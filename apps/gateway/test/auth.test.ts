@@ -1,11 +1,25 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const verifySpy = vi.hoisted(() => vi.fn());
+
+vi.mock("argon2", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("argon2")>();
+  return {
+    ...actual,
+    verify: (...args: Parameters<typeof actual.verify>) => {
+      verifySpy(...args);
+      return actual.verify(...args);
+    },
+  };
+});
+
+import * as argon2 from "argon2";
 import { buildApp } from "../src/app.js";
-import { buildTenantCookie } from "../src/auth.js";
+import { buildTenantCookie, loginTenant } from "../src/auth.js";
 import { openDatabase } from "../src/db.js";
 
 const cleanupPaths: string[] = [];
@@ -45,7 +59,7 @@ describe("tenant authentication", () => {
 
     const setCookie = login.headers["set-cookie"];
     const cookie = Array.isArray(setCookie) ? setCookie[0] : setCookie;
-    expect(cookie).toContain("tenant_session=");
+    expect(cookie?.split(";")[0]).toMatch(/^tenant_session=[A-Za-z0-9_-]{43}$/);
 
     const me = await app.inject({
       method: "GET",
@@ -78,6 +92,39 @@ describe("tenant authentication", () => {
 
     expect(response.statusCode).toBe(401);
     await app.close();
+  });
+
+  it("returns undefined for malformed cookie encoding", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "smth-nice-auth-"));
+    cleanupPaths.push(directory);
+    const db = await openDatabase(join(directory, "gateway.db"));
+    const app = buildApp(db);
+
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/v1/me",
+      headers: { cookie: "tenant_session=%E0%A4%A" },
+    });
+
+    expect(response.statusCode).toBe(401);
+    await app.close();
+  });
+
+  it("performs a dummy Argon2 verification for unknown usernames", async () => {
+    verifySpy.mockClear();
+    const db = {
+      prepare: () => ({ get: () => undefined }),
+    } as unknown as import("../src/db.js").DatabaseConnection;
+
+    try {
+      await expect(
+        loginTenant(db, "missing", "strong-password", {} as never),
+      ).resolves.toBeNull();
+      expect(verifySpy).toHaveBeenCalledOnce();
+      expect(verifySpy).toHaveBeenCalledWith(expect.stringMatching(/^\$argon2id\$/), "strong-password");
+    } finally {
+      verifySpy.mockClear();
+    }
   });
 
   it("resets the failure count when a lock expires", async () => {

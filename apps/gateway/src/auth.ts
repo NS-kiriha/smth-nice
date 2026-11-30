@@ -1,5 +1,5 @@
 import * as argon2 from "argon2";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DatabaseConnection } from "./db.js";
 
@@ -7,6 +7,8 @@ export const TENANT_COOKIE = "tenant_session";
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MS = 15 * 60 * 1000;
 const SESSION_MS = 12 * 60 * 60 * 1000;
+const DUMMY_PASSWORD_HASH =
+  "$argon2id$v=19$m=65536,t=3,p=4$7R+NndfY8SzYEjEb+/nY1A$7EggcVENr9tATtoprshwDoUpwNGDV6cerDNuQ6gc4+w";
 
 export interface TenantIdentity {
   id: string;
@@ -40,7 +42,11 @@ export function readCookie(request: FastifyRequest, name: string): string | unde
     if (separator < 0) continue;
     const key = part.slice(0, separator).trim();
     if (key !== name) continue;
-    return decodeURIComponent(part.slice(separator + 1).trim());
+    try {
+      return decodeURIComponent(part.slice(separator + 1).trim());
+    } catch {
+      return undefined;
+    }
   }
   return undefined;
 }
@@ -74,7 +80,16 @@ export async function loginTenant(
     WHERE lower(t.username) = ?
   `).get(normalizedUsername) as TenantRow | undefined;
 
-  if (!row || row.active !== 1) return null;
+  if (!row) {
+    try {
+      await argon2.verify(DUMMY_PASSWORD_HASH, password);
+    } catch {
+      // Keep unknown-user and invalid-password paths indistinguishable.
+    }
+    return null;
+  }
+
+  if (row.active !== 1) return null;
 
   if (row.locked_until && Date.parse(row.locked_until) > Date.now()) return null;
 
@@ -121,7 +136,7 @@ export async function loginTenant(
     WHERE id = ?
   `).run(row.id);
 
-  const token = randomUUID() + randomUUID().replaceAll("-", "");
+  const token = randomBytes(32).toString("base64url");
   const now = new Date();
   const expiresAt = new Date(now.getTime() + SESSION_MS).toISOString();
 
