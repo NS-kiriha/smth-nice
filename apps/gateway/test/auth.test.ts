@@ -80,6 +80,72 @@ describe("tenant authentication", () => {
     await app.close();
   });
 
+  it("resets the failure count when a lock expires", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "smth-nice-auth-"));
+    cleanupPaths.push(directory);
+    const db = await openDatabase(join(directory, "gateway.db"));
+    const tenantId = randomUUID();
+    db.prepare(`
+      INSERT INTO tenants (id, name, username, password_hash, failed_login_count, locked_until)
+      VALUES (?, ?, ?, ?, 5, ?)
+    `).run(
+      tenantId,
+      "Test Tenant",
+      "test.tenant",
+      await argon2.hash("strong-password"),
+      new Date(Date.now() - 60_000).toISOString(),
+    );
+
+    const app = buildApp(db);
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { username: "test.tenant", password: "wrong-password" },
+    });
+
+    expect(response.statusCode).toBe(401);
+    const tenant = db.prepare(
+      "SELECT failed_login_count, locked_until FROM tenants WHERE id = ?",
+    ).get(tenantId) as { failed_login_count: number; locked_until: string | null };
+    expect(tenant.failed_login_count).toBe(1);
+    expect(tenant.locked_until).toBeNull();
+    await app.close();
+  });
+
+  it("locks the tenant after five wrong passwords", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "smth-nice-auth-"));
+    cleanupPaths.push(directory);
+    const db = await openDatabase(join(directory, "gateway.db"));
+    const tenantId = randomUUID();
+    db.prepare(`
+      INSERT INTO tenants (id, name, username, password_hash)
+      VALUES (?, ?, ?, ?)
+    `).run(
+      tenantId,
+      "Test Tenant",
+      "test.tenant",
+      await argon2.hash("strong-password"),
+    );
+
+    const app = buildApp(db);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/login",
+        payload: { username: "test.tenant", password: "wrong-password" },
+      });
+      expect(response.statusCode).toBe(401);
+    }
+
+    const tenant = db.prepare(
+      "SELECT failed_login_count, locked_until FROM tenants WHERE id = ?",
+    ).get(tenantId) as { failed_login_count: number; locked_until: string | null };
+    expect(tenant.failed_login_count).toBe(5);
+    expect(tenant.locked_until).not.toBeNull();
+    expect(Date.parse(tenant.locked_until ?? "")).toBeGreaterThan(Date.now());
+    await app.close();
+  });
+
   it("does not add Secure to tenant cookies when COOKIE_SECURE=false", () => {
     const previous = process.env.COOKIE_SECURE;
     process.env.COOKIE_SECURE = "false";

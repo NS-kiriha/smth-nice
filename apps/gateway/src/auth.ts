@@ -86,16 +86,31 @@ export async function loginTenant(
   }
 
   if (!passwordMatches) {
-    const failedCount = row.failed_login_count + 1;
-    const lockUntil = failedCount >= MAX_FAILED_LOGINS
-      ? new Date(Date.now() + LOCK_MS).toISOString()
-      : null;
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const lockUntil = new Date(now.getTime() + LOCK_MS).toISOString();
 
     db.prepare(`
       UPDATE tenants
-      SET failed_login_count = ?, locked_until = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(failedCount, lockUntil, row.id);
+      SET failed_login_count = CASE
+            WHEN locked_until IS NOT NULL AND locked_until <= @now THEN 1
+            ELSE failed_login_count + 1
+          END,
+          locked_until = CASE
+            WHEN (CASE
+              WHEN locked_until IS NOT NULL AND locked_until <= @now THEN 1
+              ELSE failed_login_count + 1
+            END) >= @maxFailedLogins THEN @lockUntil
+            ELSE NULL
+          END,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = @id
+    `).run({
+      now: nowIso,
+      maxFailedLogins: MAX_FAILED_LOGINS,
+      lockUntil,
+      id: row.id,
+    });
 
     return null;
   }
