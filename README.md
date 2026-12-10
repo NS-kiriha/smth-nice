@@ -2,9 +2,9 @@
 
 Apartment rental management for one building.
 
-- `apps/gateway` runs on the guard PC. It is the source of truth (Fastify, SQLite) and will serve the tenant PWA on the LAN.
+- `apps/gateway` runs on the guard PC. It is the source of truth (Fastify, SQLite) and will serve the tenant app on the LAN.
 - `apps/relay` is the cloud process that connects the owner PWA to the gateway. It does not expose tenant routes.
-- `apps/tenant-app` and `apps/owner-app` are the PWAs.
+- `apps/tenant-app` is the tenant browser app; `apps/owner-app` will be the owner PWA.
 
 Tenant app data stays on the LAN. The gateway calls out to the relay. The relay never accepts a new inbound connection from the public internet into the building.
 
@@ -27,10 +27,10 @@ corepack pnpm test
 
 | Path | Status |
 | --- | --- |
-| `packages/shared` | Zod schemas shared by the gateway and the PWAs |
+| `packages/shared` | Zod schemas shared by the gateway and the apps |
 | `apps/gateway` | Building data, tenant API `/api/v1` |
 | `apps/relay` | Placeholder until phase 3 |
-| `apps/tenant-app` | Placeholder until phase 2 |
+| `apps/tenant-app` | Tenant login and account page |
 | `apps/owner-app` | Placeholder until phase 4 |
 
 Each app has its own README for how to run and configure it.
