@@ -20,7 +20,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -83,7 +84,20 @@ input {
   background: #fff;
 }
 
+textarea {
+  width: 100%;
+  min-height: 132px;
+  padding: 12px;
+  border: 1px solid #cdd4ce;
+  border-radius: 10px;
+  color: inherit;
+  background: #fff;
+  line-height: 1.5;
+  resize: vertical;
+}
+
 input:focus-visible,
+textarea:focus-visible,
 button:focus-visible {
   outline: 3px solid #a9c8b3;
   outline-offset: 2px;
@@ -168,7 +182,8 @@ button:disabled {
 }
 
 .notice-card,
-.rent-card {
+.rent-card,
+.maintenance-card {
   max-width: none;
   padding: 22px 18px;
   border-radius: 16px;
@@ -242,6 +257,53 @@ button:disabled {
   color: #594c87;
 }
 
+.status-in_progress {
+  background: #fff2d8;
+  color: #795512;
+}
+
+.status-resolved {
+  background: #e6f3e8;
+  color: #24643d;
+}
+
+.status-closed {
+  background: #eef1ed;
+  color: #47574d;
+}
+
+.maintenance-form {
+  max-width: none;
+  margin-bottom: 28px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(32 42 39 / 5%);
+}
+
+.maintenance-form label {
+  margin-top: 0;
+}
+
+.character-count {
+  margin: 0;
+  color: #68736e;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.maintenance-list-title {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+}
+
+.maintenance-body {
+  margin: 14px 0 18px;
+  color: #46534c;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .rent-amount {
   margin: 22px 0 6px;
   font-size: 1.65rem;
@@ -307,9 +369,10 @@ button:disabled {
   max-width: 150px;
   min-height: 48px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 6px;
   color: #66756d;
   background: transparent;
+  font-size: 0.85rem;
 }
 
 .bottom-nav button:hover:not(:disabled) {
@@ -328,7 +391,9 @@ button:disabled {
   }
 
   .notice-card,
-  .rent-card {
+  .rent-card,
+  .maintenance-card,
+  .maintenance-form {
     padding: 24px;
   }
 }
