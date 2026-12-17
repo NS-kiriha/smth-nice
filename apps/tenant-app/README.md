@@ -1,8 +1,10 @@
 # Tenant app
 
 Mobile-first React and TypeScript app for tenants. It uses the gateway API and
-does not send tenant data to the public internet. This app does not yet include
-a PWA manifest or service worker.
+does not send tenant data to the public internet. The production build includes
+a PWA manifest and service worker. The worker precaches only the app shell,
+uses network-only requests for `/api/`, and shows an offline page for failed
+navigation requests.
 
 ## Development
 
@@ -15,4 +17,12 @@ pnpm --filter @smth-nice/tenant-app dev
 ```
 
 Vite proxies `/api` requests to `http://127.0.0.1:3000`. To create a production
-build, run `pnpm --filter @smth-nice/tenant-app build`.
+build and test PWA installation, run:
+
+```bash
+pnpm --filter @smth-nice/tenant-app build
+pnpm --filter @smth-nice/tenant-app preview
+```
+
+The service worker is disabled in development; verify installation with the
+production build served by `preview`.
