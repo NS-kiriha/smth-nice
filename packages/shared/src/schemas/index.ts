@@ -9,7 +9,12 @@ export {
   type TenantMe,
 } from "./auth.js";
 export { tenantSchema, type Tenant } from "./tenant.js";
-export { noticeSchema, type Notice } from "./notice.js";
+export {
+  createNoticeRequestSchema,
+  noticeSchema,
+  type CreateNoticeRequest,
+  type Notice,
+} from "./notice.js";
 export {
   maintenanceRequestSchema,
   maintenanceStatusSchema,
