@@ -39,6 +39,15 @@ SQLite migrations in `migrations/` run automatically when the gateway starts.
 ## Phase 1 endpoints
 
 - `GET /api/v1/health`
+- `POST /api/v1/owner/auth/login`
+- `GET /api/v1/owner/me`
+- `POST /api/v1/owner/auth/logout`
+
+Create an owner account in the gateway database with:
+
+```bash
+corepack pnpm --filter @smth-nice/gateway exec node scripts/seed-owner.mjs <username> <password> <name>
+```
 
 ## Testing
 

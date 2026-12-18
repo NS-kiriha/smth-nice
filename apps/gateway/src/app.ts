@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import type { DatabaseConnection } from "./db.js";
 import { registerAuthRoutes } from "./auth-routes.js";
+import { registerOwnerAuthRoutes } from "./owner-auth-routes.js";
 import { registerNoticeRoutes } from "./notice-routes.js";
 import { registerRentRoutes } from "./rent-routes.js";
 import { registerMaintenanceRoutes } from "./maintenance-routes.js";
@@ -21,6 +22,7 @@ export function buildApp(
   });
 
   registerAuthRoutes(app, db); // Register the authentication routes
+  registerOwnerAuthRoutes(app, db);
   registerNoticeRoutes(app, db);
   registerRentRoutes(app, db);
   registerMaintenanceRoutes(app, db);
