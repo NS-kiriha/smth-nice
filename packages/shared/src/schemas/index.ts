@@ -22,9 +22,11 @@ export {
   type MaintenanceStatus,
 } from "./maintenance.js";
 export {
+  createChargeRequestSchema,
   rentChargeSchema,
   rentPaymentSchema,
   rentStatusSchema,
+  type CreateChargeRequest,
   type RentCharge,
   type RentPayment,
   type RentStatus,

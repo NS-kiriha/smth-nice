@@ -1,9 +1,14 @@
-import { rentChargeSchema, rentPaymentSchema } from "@smth-nice/shared";
+import {
+  createChargeRequestSchema,
+  rentChargeSchema,
+  rentPaymentSchema,
+} from "@smth-nice/shared";
 import type { FastifyInstance } from "fastify";
 import type { DatabaseConnection } from "./db.js";
 import { getTenantFromRequest } from "./auth.js";
 
 const rentResponseSchema = rentChargeSchema.extend({
+  periodLabel: createChargeRequestSchema.shape.periodLabel,
   payments: rentPaymentSchema.array(),
 });
 

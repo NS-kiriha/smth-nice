@@ -3,6 +3,7 @@ import type { DatabaseConnection } from "./db.js";
 import { registerAuthRoutes } from "./auth-routes.js";
 import { registerOwnerAuthRoutes } from "./owner-auth-routes.js";
 import { registerOwnerNoticeRoutes } from "./owner-notice-routes.js";
+import { registerOwnerChargeRoutes } from "./owner-charge-routes.js";
 import { registerNoticeRoutes } from "./notice-routes.js";
 import { registerRentRoutes } from "./rent-routes.js";
 import { registerMaintenanceRoutes } from "./maintenance-routes.js";
@@ -25,6 +26,7 @@ export function buildApp(
   registerAuthRoutes(app, db); // Register the authentication routes
   registerOwnerAuthRoutes(app, db);
   registerOwnerNoticeRoutes(app, db);
+  registerOwnerChargeRoutes(app, db);
   registerNoticeRoutes(app, db);
   registerRentRoutes(app, db);
   registerMaintenanceRoutes(app, db);

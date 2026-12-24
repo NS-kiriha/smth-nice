@@ -45,6 +45,8 @@ SQLite migrations in `migrations/` run automatically when the gateway starts.
 - `POST /api/v1/owner/notices`
 - `GET /api/v1/owner/notices`
 - `DELETE /api/v1/owner/notices/:id`
+- `POST /api/v1/owner/charges`
+- `GET /api/v1/owner/charges`
 
 Create an owner account in the gateway database with:
 
