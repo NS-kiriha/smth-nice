@@ -1,5 +1,6 @@
 export {
   apiErrorSchema,
+  createNoticeRequestSchema,
   loginRequestSchema,
   maintenanceRequestSchema,
   maintenanceStatusSchema,
@@ -13,6 +14,7 @@ export {
   unitSchema,
   usernameSchema,
   type ApiError,
+  type CreateNoticeRequest,
   type LoginRequest,
   type MaintenanceRequest,
   type MaintenanceStatus,
